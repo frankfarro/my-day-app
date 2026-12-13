@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>My Day</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    background: #f5f5f7;
+    color: #1d1d1f;
+    padding-bottom: 70px;
+    max-width: 480px;
+    margin: 0 auto;
+  }
+  header {
+    background: #fff;
+    padding: 16px 20px 12px;
+    border-bottom: 1px solid #e5e5ea;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+  header h1 { font-size: 22px; font-weight: 700; }
+  header p { font-size: 13px; color: #8e8e93; margin-top: 2px; }
+  .page { display: none; padding: 16px 20px; }
+  .page.active { display: block; }
+  .section { background: #fff; border-radius: 14px; padding: 16px; margin-bottom: 16px; box-shadow: 0 1px 3px rgba(0,0,0,0.06); }
+  .section h2 { font-size: 17px; margin-bottom: 12px; }
+  .item {
+    display: flex;
+    align-items: center;
+    padding: 10px 0;
+    border-bottom: 1px solid #f0f0f0;
+  }
+  .item:last-child { border-bottom: none; }
+  .item input[type="checkbox"] {
+    width: 22px; height: 22px; margin-right: 12px; accent-color: #007aff;
+  }
+  .item label { flex: 1; font-size: 16px; }
+  .item.checked label { text-decoration: line-through; color: #8e8e93; }
+  input[type="text"], textarea, select {
+    width: 100%;
+    padding: 12px 14px;
+    border: 1px solid #e5e5ea;
+    border-radius: 10px;
+    font-size: 16px;
+    margin-bottom: 10px;
+    background: #fafafa;
+  }
+  button {
+    background: #007aff;
+    color: white;
+    border: none;
+    padding: 12px 18px;
+    border-radius: 10px;
+    font-size: 16px;
+    font-weight: 600;
+    width: 100%;
+    cursor: pointer;
+  }
+  button.secondary { background: #e5e5ea; color: #1d1d1f; }
+  .goal-item, .todo-item, .reminder-item {
+    display: flex;
+    align-items: center;
+    padding: 10px 0;
+    border-bottom: 1px solid #f0f0f0;
+  }
+  .goal-item:last-child, .todo-item:last-child, .reminder-item:last-child { border-bottom: none; }
+  .remove { color: #ff3b30; font-size: 18px; margin-left: 10px; cursor: pointer; }
+  .rating { display: flex; gap: 8px; margin: 10px 0; }
+  .rating button { width: 48px; height: 48px; border-radius: 50%; font-size: 22px; background: #f0f0f0; color: #1d1d1f; }
+  .rating button.selected { background: #007aff; color: white; }
+  nav {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background: #fff;
+    border-top: 1px solid #e5e5ea;
+    display: flex;
+    justify-content: space-around;
+    padding: 8px 0 calc(8px + env(safe-area-inset-bottom));
+    max-width: 480px;
+    margin: 0 auto;
+  }
+  nav button {
+    background: none;
+    border: none;
+    color: #8e8e93;
+    font-size: 12px;
+    padding: 6px 8px;
+    width: auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+  }
+  nav button.active { color: #007aff; }
+  nav button span { font-size: 20px; }
+  .empty { color: #8e8e93; font-size: 14px; text-align: center; padding: 12px 0; }
+</style>
+</head>
+<body>
+<header>
+  <h1>My Day</h1>
+  <p id="date-display"></p>
+</header>
+
+<!-- TODAY -->
+<div id="today" class="page active">
+  <div class="section">
+    <h2>Today’s Checklist</h2>
+    <div id="checklist"></div>
+  </div>
+</div>
+
+<!-- GOALS -->
+<div id="goals" class="page">
+  <div class="section">
+    <h2>Today’s Goals</h2>
+    <div id="goals-list"></div>
+    <input type="text" id="goal-input" placeholder="Add a goal...">
+    <button onclick="addGoal()">Add Goal</button>
+  </div>
+</div>
+
+<!-- TODO & REMINDERS -->
+<div id="todo" class="page">
+  <div class="section">
+    <h2>To-Do List</h2>
+    <div id="todo-list"></div>
+    <input type="text" id="todo-input" placeholder="Add a to-do...">
+    <button onclick="addTodo()">Add To-Do</button>
+  </div>
+  <div class="section">
+    <h2>Reminders</h2>
+    <div id="reminder-list"></div>
+    <input type="text" id="reminder-input" placeholder="Add a reminder...">
+    <button onclick="addReminder()">Add Reminder</button>
+  </div>
+</div>
+
+<!-- REFLECT -->
+<div id="reflect" class="page">
+  <div class="section">
+    <h2>How was today?</h2>
+    <div class="rating" id="day-rating">
+      <button onclick="setRating(1)">1</button>
+      <button onclick="setRating(2)">2</button>
+      <button onclick="setRating(3)">3</button>
+      <button onclick="setRating(4)">4</button>
+      <button onclick="setRating(5)">5</button>
+    </div>
+    <select id="weather">
+      <option value="">Weather</option>
+      <option>Sunny</option>
+      <option>Cloudy</option>
+      <option>Rainy</option>
+      <option>Hot</option>
+      <option>Cold</option>
+      <option>Nice</option>
+    </select>
+    <input type="text" id="feeling" placeholder="How were you feeling?">
+    <button onclick="saveReflection()">Save Reflection</button>
+    <div id="reflection-saved" style="margin-top:12px; color:#34c759; display:none;">Saved!</div>
+  </div>
+</div>
+
+<nav>
+  <button onclick="showPage('today')" id="nav-today" class="active"><span>✅</span>Today</button>
+  <button onclick="showPage('goals')" id="nav-goals"><span>🎯</span>Goals</button>
+  <button onclick="showPage('todo')" id="nav-todo"><span>📝</span>To-Do</button>
+  <button onclick="showPage('reflect')" id="nav-reflect"><span>🌟</span>Reflect</button>
+</nav>
+
+<script>
+const days = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
+const today = new Date();
+const dayName = days[today.getDay()];
+document.getElementById("date-display").textContent = dayName + ", " + today.toLocaleDateString();
+
+const dailyBase = [
+  "Do dishes",
+  "Feed and give water to the bunny",
+  "Get dressed",
+  "Brush teeth",
+  "Make lunch",
+  "Empty lunchbox",
+  "Make bed"
+];
+
+const extras = {
+  Tuesday: ["Shower", "Clean the litter box"],
+  Thursday: ["Shower", "Clean the litter box"],
+  Saturday: ["Clean the litter box"],
+  Sunday: ["Shower"],
+  Wednesday: ["Jazz at 6:30"]
+};
+
+function getTodayTasks() {
+  let tasks = [...dailyBase];
+  if (extras[dayName]) tasks = tasks.concat(extras[dayName]);
+  return tasks;
+}
+
+function loadData() {
+  return JSON.parse(localStorage.getItem("myDayData") || "{}");
+}
+function saveData(data) {
+  localStorage.setItem("myDayData", JSON.stringify(data));
+}
+
+function renderChecklist() {
+  const data = loadData();
+  const key = today.toDateString();
+  const checked = data.checklist?.[key] || {};
+  const container = document.getElementById("checklist");
+  container.innerHTML = "";
+  getTodayTasks().forEach((task, i) => {
+    const id = "task-" + i;
+    const isChecked = checked[task] || false;
+    const div = document.createElement("div");
+    div.className = "item" + (isChecked ? " checked" : "");
+    div.innerHTML = `<input type="checkbox" id="${id}" ${isChecked ? "checked" : ""} onchange="toggleTask('${task.replace(/'/g,"\\'")}')">
+                     <label for="${id}">${task}</label>`;
+    container.appendChild(div);
+  });
+}
+
+function toggleTask(task) {
+  const data = loadData();
+  const key = today.toDateString();
+  if (!data.checklist) data.checklist = {};
+  if (!data.checklist[key]) data.checklist[key] = {};
+  data.checklist[key][task] = !data.checklist[key][task];
+  saveData(data);
+  renderChecklist();
+}
+
+function renderGoals() {
+  const data = loadData();
+  const key = today.toDateString();
+  const goals = data.goals?.[key] || [];
+  const container = document.getElementById("goals-list");
+  container.innerHTML = goals.length ? "" : '<div class="empty">No goals yet</div>';
+  goals.forEach((g, i) => {
+    const div = document.createElement("div");
+    div.className = "goal-item";
+    div.innerHTML = `<input type="checkbox" ${g.done ? "checked" : ""} onchange="toggleGoal(${i})">
+                     <label style="flex:1;margin-left:10px">${g.text}</label>
+                     <span class="remove" onclick="removeGoal(${i})">✕</span>`;
+    container.appendChild(div);
+  });
+}
+
+function addGoal() {
+  const input = document.getElementById("goal-input");
+  if (!input.value.trim()) return;
+  const data = loadData();
+  const key = today.toDateString();
+  if (!data.goals) data.goals = {};
+  if (!data.goals[key]) data.goals[key] = [];
+  data.goals[key].push({ text: input.value.trim(), done: false });
+  saveData(data);
+  input.value = "";
+  renderGoals();
+}
+
+function toggleGoal(i) {
+  const data = loadData();
+  const key = today.toDateString();
+  data.goals[key][i].done = !data.goals[key][i].done;
+  saveData(data);
+  renderGoals();
+}
+
+function removeGoal(i) {
+  const data = loadData();
+  const key = today.toDateString();
+  data.goals[key].splice(i, 1);
+  saveData(data);
+  renderGoals();
+}
+
+function renderTodos() {
+  const data = loadData();
+  const todos = data.todos || [];
+  const container = document.getElementById("todo-list");
+  container.innerHTML = todos.length ? "" : '<div class="empty">No to-dos yet</div>';
+  todos.forEach((t, i) => {
+    const div = document.createElement("div");
+    div.className = "todo-item";
+    div.innerHTML = `<input type="checkbox" ${t.done ? "checked" : ""} onchange="toggleTodo(${i})">
+                     <label style="flex:1;margin-left:10px">${t.text}</label>
+                     <span class="remove" onclick="removeTodo(${i})">✕</span>`;
+    container.appendChild(div);
+  });
+}
+
+function addTodo() {
+  const input = document.getElementById("todo-input");
+  if (!input.value.trim()) return;
+  const data = loadData();
+  if (!data.todos) data.todos = [];
+  data.todos.push({ text: input.value.trim(), done: false });
+  saveData(data);
+  input.value = "";
+  renderTodos();
+}
+
+function toggleTodo(i) {
+  const data = loadData();
+  data.todos[i].done = !data.todos[i].done;
+  saveData(data);
+  renderTodos();
+}
+
+function removeTodo(i) {
+  const data = loadData();
+  data.todos.splice(i, 1);
+  saveData(data);
+  renderTodos();
+}
+
+function renderReminders() {
+  const data = loadData();
+  const reminders = data.reminders || [];
+  const container = document.getElementById("reminder-list");
+  container.innerHTML = reminders.length ? "" : '<div class="empty">No reminders yet</div>';
+  reminders.forEach((r, i) => {
+    const div = document.createElement("div");
+    div.className = "reminder-item";
+    div.innerHTML = `<span style="flex:1">${r}</span>
+                     <span class="remove" onclick="removeReminder(${i})">✕</span>`;
+    container.appendChild(div);
+  });
+}
+
+function addReminder() {
+  const input = document.getElementById("reminder-input");
+  if (!input.value.trim()) return;
+  const data = loadData();
+  if (!data.reminders) data.reminders = [];
+  data.reminders.push(input.value.trim());
+  saveData(data);
+  input.value = "";
+  renderReminders();
+}
+
+function removeReminder(i) {
+  const data = loadData();
+  data.reminders.splice(i, 1);
+  saveData(data);
+  renderReminders();
+}
+
+function setRating(n) {
+  document.querySelectorAll("#day-rating button").forEach((b, i) => {
+    b.classList.toggle("selected", i + 1 === n);
+  });
+  const data = loadData();
+  const key = today.toDateString();
+  if (!data.reflections) data.reflections = {};
+  if (!data.reflections[key]) data.reflections[key] = {};
+  data.reflections[key].rating = n;
+  saveData(data);
+}
+
+function saveReflection() {
+  const data = loadData();
+  const key = today.toDateString();
+  if (!data.reflections) data.reflections = {};
+  if (!data.reflections[key]) data.reflections[key] = {};
+  data.reflections[key].weather = document.getElementById("weather").value;
+  data.reflections[key].feeling = document.getElementById("feeling").value;
+  saveData(data);
+  document.getElementById("reflection-saved").style.display = "block";
+  setTimeout(() => document.getElementById("reflection-saved").style.display = "none", 2000);
+}
+
+function showPage(name) {
+  document.querySelectorAll(".page").forEach(p => p.classList.remove("active"));
+  document.querySelectorAll("nav button").forEach(b => b.classList.remove("active"));
+  document.getElementById(name).classList.add("active");
+  document.getElementById("nav-" + name).classList.add("active");
+  if (name === "today") renderChecklist();
+  if (name === "goals") renderGoals();
+  if (name === "todo") { renderTodos(); renderReminders(); }
+}
+
+// Initial render
+renderChecklist();
+</script>
+</body>
+</html>
