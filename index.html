@@ -8,16 +8,16 @@
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body {
     font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-    background: #f5f5f7;
+    background: #fff0f5;
     color: #1d1d1f;
     padding-bottom: 70px;
     max-width: 480px;
     margin: 0 auto;
   }
   header {
-    background: #fff;
+    background: #fff5f8;
     padding: 16px 20px 12px;
-    border-bottom: 1px solid #e5e5ea;
+    border-bottom: 1px solid #f0d0dc;
     position: sticky;
     top: 0;
     z-index: 10;
@@ -26,31 +26,31 @@
   header p { font-size: 13px; color: #8e8e93; margin-top: 2px; }
   .page { display: none; padding: 16px 20px; }
   .page.active { display: block; }
-  .section { background: #fff; border-radius: 14px; padding: 16px; margin-bottom: 16px; box-shadow: 0 1px 3px rgba(0,0,0,0.06); }
+  .section { background: #fff5f8; border-radius: 14px; padding: 16px; margin-bottom: 16px; box-shadow: 0 1px 3px rgba(0,0,0,0.06); }
   .section h2 { font-size: 17px; margin-bottom: 12px; }
   .item {
     display: flex;
     align-items: center;
     padding: 10px 0;
-    border-bottom: 1px solid #f0f0f0;
+    border-bottom: 1px solid #f8e0ea;
   }
   .item:last-child { border-bottom: none; }
   .item input[type="checkbox"] {
-    width: 22px; height: 22px; margin-right: 12px; accent-color: #007aff;
+    width: 22px; height: 22px; margin-right: 12px; accent-color: #ff6b9d;
   }
   .item label { flex: 1; font-size: 16px; }
-  .item.checked label { text-decoration: line-through; color: #8e8e93; }
+  .item.checked label { text-decoration: line-through; color: #c0a0b0; }
   input[type="text"], textarea, select {
     width: 100%;
     padding: 12px 14px;
-    border: 1px solid #e5e5ea;
+    border: 1px solid #f0d0dc;
     border-radius: 10px;
     font-size: 16px;
     margin-bottom: 10px;
-    background: #fafafa;
+    background: #fff;
   }
   button {
-    background: #007aff;
+    background: #ff6b9d;
     color: white;
     border: none;
     padding: 12px 18px;
@@ -60,25 +60,25 @@
     width: 100%;
     cursor: pointer;
   }
-  button.secondary { background: #e5e5ea; color: #1d1d1f; }
+  button.secondary { background: #f0d0dc; color: #1d1d1f; }
   .goal-item, .todo-item, .reminder-item {
     display: flex;
     align-items: center;
     padding: 10px 0;
-    border-bottom: 1px solid #f0f0f0;
+    border-bottom: 1px solid #f8e0ea;
   }
   .goal-item:last-child, .todo-item:last-child, .reminder-item:last-child { border-bottom: none; }
   .remove { color: #ff3b30; font-size: 18px; margin-left: 10px; cursor: pointer; }
   .rating { display: flex; gap: 8px; margin: 10px 0; }
-  .rating button { width: 48px; height: 48px; border-radius: 50%; font-size: 22px; background: #f0f0f0; color: #1d1d1f; }
-  .rating button.selected { background: #007aff; color: white; }
+  .rating button { width: 48px; height: 48px; border-radius: 50%; font-size: 22px; background: #f8e0ea; color: #1d1d1f; }
+  .rating button.selected { background: #ff6b9d; color: white; }
   nav {
     position: fixed;
     bottom: 0;
     left: 0;
     right: 0;
-    background: #fff;
-    border-top: 1px solid #e5e5ea;
+    background: #fff5f8;
+    border-top: 1px solid #f0d0dc;
     display: flex;
     justify-content: space-around;
     padding: 8px 0 calc(8px + env(safe-area-inset-bottom));
@@ -88,7 +88,7 @@
   nav button {
     background: none;
     border: none;
-    color: #8e8e93;
+    color: #c0a0b0;
     font-size: 12px;
     padding: 6px 8px;
     width: auto;
@@ -97,9 +97,9 @@
     align-items: center;
     gap: 2px;
   }
-  nav button.active { color: #007aff; }
+  nav button.active { color: #ff6b9d; }
   nav button span { font-size: 20px; }
-  .empty { color: #8e8e93; font-size: 14px; text-align: center; padding: 12px 0; }
+  .empty { color: #c0a0b0; font-size: 14px; text-align: center; padding: 12px 0; }
 </style>
 </head>
 <body>
@@ -389,6 +389,24 @@ function showPage(name) {
   if (name === "goals") renderGoals();
   if (name === "todo") { renderTodos(); renderReminders(); }
 }
+
+function checkDing() {
+  const now = new Date();
+  if (now.getHours() === 18 && now.getMinutes() === 5) {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const osc = ctx.createOscillator();
+    osc.type = "sine";
+    osc.frequency.value = 880;
+    osc.connect(ctx.destination);
+    osc.start();
+    setTimeout(() => osc.stop(), 300);
+    if (!localStorage.getItem("dinged-" + now.toDateString())) {
+      alert("Time to check your My Day list!");
+      localStorage.setItem("dinged-" + now.toDateString(), "1");
+    }
+  }
+}
+setInterval(checkDing, 30000);
 
 // Initial render
 renderChecklist();
